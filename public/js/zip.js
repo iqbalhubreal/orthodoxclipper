@@ -29,6 +29,48 @@ async function makeZip(files) {
   parts.push(end);
   return new Blob(parts, { type: "application/zip" });
 }
+async function mergeAllClips() {
+  if (!state.outputs.length) return;
+  const btn = $("#merge");
+  btn.disabled = true; btn.textContent = "Merging clips...";
+  showBusy(true, "Merging clips into one video...");
+  $("#status").textContent = "Merging clips into one video...";
+  toast("Merging clips into one video...");
+  await keepAwake(true);
+  let ff = null;
+  const inputNames = state.outputs.map((_, i) => `merge_input_${String(i + 1).padStart(4, "0")}.mp4`);
+  const concatName = "merge_concat.txt", outputName = "orthodox-clips-merged.mp4";
+  try {
+    ff = await getFFmpeg();
+    for (let i = 0; i < state.outputs.length; i++) {
+      setBusyText(`Preparing clip ${i + 1} of ${state.outputs.length} for merge...`);
+      await ff.writeFile(inputNames[i], new Uint8Array(await state.outputs[i].blob.arrayBuffer()));
+    }
+    const concat = inputNames.map(name => `file '${name}'`).join("\n") + "\n";
+    await ff.writeFile(concatName, new TextEncoder().encode(concat));
+    setBusyText("Joining clips...");
+    let code = await ff.exec(["-f", "concat", "-safe", "0", "-i", concatName, "-c", "copy", "-movflags", "+faststart", outputName]);
+    if (code !== 0) {
+      setBusyText("Re-encoding the merged video...");
+      try { await ff.deleteFile(outputName); } catch {}
+      code = await ff.exec(["-f", "concat", "-safe", "0", "-i", concatName, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outputName]);
+    }
+    if (code !== 0) throw new Error("Could not merge the clips. Try fewer clips or use shorter videos.");
+    const bytes = await ff.readFile(outputName);
+    await download(new Blob([bytes], { type: "video/mp4" }), outputName);
+    $("#status").textContent = "Merged video ready.";
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "Could not merge the clips.", true);
+    $("#status").textContent = "Could not merge the clips.";
+  } finally {
+    if (ff) for (const name of [...inputNames, concatName, outputName]) { try { await ff.deleteFile(name); } catch {} }
+    await keepAwake(false);
+    showBusy(false);
+    btn.disabled = false; btn.textContent = "Merge all clips (.mp4)";
+  }
+}
+
 async function downloadZip() {
   if (!state.outputs.length) return;
   const btn = $("#zip"); btn.disabled = true; btn.textContent = "Preparing zip...";

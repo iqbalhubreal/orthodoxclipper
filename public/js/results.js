@@ -74,6 +74,8 @@ function cardHTML(item, i) {
 function updateResultsHeader() {
   $("#results").hidden = !state.outputs.length;
   $("#result-count").textContent = `${state.outputs.length} ready`;
+  const merge = $("#merge");
+  if (merge) merge.hidden = !state.outputs.length;
   const zv = $("#zip-vert");
   if (zv) zv.hidden = !state.outputs.some(o => o.vBlob);
 }
