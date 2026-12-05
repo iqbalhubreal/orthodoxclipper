@@ -61,7 +61,6 @@ export async function onRequestPost({ request, env }) {
 
 function validateClips(raw, duration) {
   if (!Array.isArray(raw) || raw.length < 1) return { error: "Add at least one timestamp range and note." };
-  if (raw.length > 30) return { error: "Please process no more than 30 clips at a time." };
   const clips = [];
   for (let i = 0; i < raw.length; i++) {
     const item = raw[i] || {};

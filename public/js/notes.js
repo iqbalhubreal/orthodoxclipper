@@ -41,7 +41,6 @@ function parseNotes(text) {
 function validClips() {
   const clips = parseNotes($("#notes").value);
   if (!clips.length) throw new Error("Paste at least one timestamp range, such as 00:12 - 00:48 | your note.");
-  if (clips.length > 30) throw new Error("Please keep each batch to 30 clips or fewer.");
   const bad = clips.find(c => c.error);
   if (bad) throw new Error(bad.error);
   return clips.map(({ start, end, note }) => ({ start, end, note }));

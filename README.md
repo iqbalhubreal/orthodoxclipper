@@ -18,7 +18,7 @@ Model names live in `wrangler.toml` (`GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`); c
 ## How it works (also shown inside the app)
 
 1. Paste the YouTube link into the app, copy the generated prompt, and paste it into Gemini (chat or agent mode). It returns iconic moments (3 minutes or shorter) with timestamps and the reason for each.
-2. Upload the same video in the app and paste Gemini's answer. The app recognizes each clip live (bold text, bullets, numbering and `[00:12 - 00:48]` styles all work) and flags problems such as overlaps, clips beyond the video's end, or clips over your chosen limit.
+2. Upload the same video in the app and paste Gemini's answer. The app recognizes each clip live (bold text, bullets, numbering and `[00:12 - 00:48]` styles all work) and flags problems such as overlaps or clips beyond the video's end.
 3. Press the button. Each clip is cut on your device, with a caption and hashtags you can edit, copy, or download as a zip.
 
 ## Timestamp note format
